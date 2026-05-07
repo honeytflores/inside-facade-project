@@ -2,367 +2,98 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EMOTE.EXE — Emotion Detector</title>
+  <title>INSIDE-FACADE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
-
+    @import url('https://fonts.googleapis.com/css2?family=Courier+Prime&family=Share+Tech+Mono&display=swap');
     :root {
-      --pixel-border: 3px solid #00ff88;
-      --pixel-border-dim: 3px solid #005533;
-      --scanline-color: rgba(0, 255, 136, 0.03);
-      --glow: 0 0 10px #00ff88, 0 0 20px #00ff8844;
-      --glow-dim: 0 0 6px #00ff8866;
+      --bg-color: #0a0c10;
+      --panel-bg: #1a1d23;
+      --navy: #134E8E;
+      --amber: #FFB33F;
+      --red: #C00707;
     }
-
-    * { box-sizing: border-box; image-rendering: pixelated; }
-
-    body {
-      background: #080c0a;
-      color: #00ff88;
-      font-family: 'Press Start 2P', monospace;
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    /* CRT scanlines overlay */
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        0deg,
-        var(--scanline-color) 0px,
-        var(--scanline-color) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-      pointer-events: none;
-      z-index: 9999;
-    }
-
-    /* CRT vignette */
-    body::after {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.7) 100%);
-      pointer-events: none;
-      z-index: 9998;
-    }
-
-    .pixel-box {
-      border: var(--pixel-border);
-      box-shadow: var(--glow);
-      image-rendering: pixelated;
-    }
-
-    .pixel-box-dim {
-      border: var(--pixel-border-dim);
-      box-shadow: var(--glow-dim);
-    }
-
-    .pixel-title {
-      text-shadow: var(--glow);
-      letter-spacing: 2px;
-    }
-
-    .vt323 { font-family: 'VT323', monospace; }
-
-    /* Corner decorations */
-    .corner-box {
-      position: relative;
-    }
-    .corner-box::before,
-    .corner-box::after {
-      content: '█';
-      position: absolute;
-      font-size: 8px;
-      color: #00ff88;
-      opacity: 0.6;
-    }
-    .corner-box::before { top: -6px; left: -6px; }
-    .corner-box::after { top: -6px; right: -6px; }
-
-    /* Video container */
-    #video-wrap {
-      position: relative;
-      display: inline-block;
-    }
-
-    #webcam {
-      display: block;
-      transform: scaleX(-1);
-      filter: saturate(0.8) contrast(1.1);
-      image-rendering: pixelated;
-    }
-
-    #overlay-canvas {
-      position: absolute;
-      top: 0; left: 0;
-      transform: scaleX(-1);
-    }
-
-    /* Emotion bars */
-    .emotion-bar-track {
-      background: #001a0e;
-      border: 1px solid #005533;
-      height: 10px;
-      width: 100%;
-    }
-
-    .emotion-bar-fill {
-      height: 100%;
-      transition: width 0.15s steps(8);
-      image-rendering: pixelated;
-    }
-
-    /* Blinking cursor */
-    .blink {
-      animation: blink 1s steps(1) infinite;
-    }
-    @keyframes blink {
-      50% { opacity: 0; }
-    }
-
-    /* Boot animation */
-    #boot-screen {
-      position: fixed;
-      inset: 0;
-      background: #080c0a;
-      z-index: 10000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    .boot-line {
-      font-family: 'VT323', monospace;
-      font-size: 20px;
-      color: #00ff88;
-      opacity: 0;
-      animation: appear 0.1s forwards;
-    }
-
-    @keyframes appear {
-      to { opacity: 1; }
-    }
-
-    /* Status badge */
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: 'VT323', monospace;
-      font-size: 18px;
-      padding: 2px 10px;
-      border: 1px solid currentColor;
-    }
-
-    .status-dot {
-      width: 8px; height: 8px;
-      border-radius: 0;
-      display: inline-block;
-      animation: blink 1s steps(1) infinite;
-    }
-
-    /* Dominant emotion display */
-    #dominant-emotion {
-      transition: none;
-      text-shadow: 0 0 20px currentColor;
-    }
-
-    /* Pixel button */
-    .pixel-btn {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      background: transparent;
-      color: #00ff88;
-      border: 3px solid #00ff88;
-      padding: 10px 20px;
-      cursor: pointer;
-      transition: background 0.05s steps(2), color 0.05s steps(2);
-      box-shadow: var(--glow-dim);
-      position: relative;
-    }
-    .pixel-btn:hover {
-      background: #00ff88;
-      color: #080c0a;
-      box-shadow: var(--glow);
-    }
-    .pixel-btn:active {
-      transform: translate(2px, 2px);
-      box-shadow: none;
-    }
-
-    /* Log console */
-    #log-console {
-      font-family: 'VT323', monospace;
-      font-size: 16px;
-      color: #00aa55;
-      background: #020805;
-      border: 1px solid #003322;
-      padding: 8px;
-      height: 80px;
-      overflow-y: auto;
-      scrollbar-width: none;
-    }
-
-    /* Scanline flicker on load */
-    @keyframes crt-on {
-      0%   { transform: scaleY(0.01) scaleX(1.05); opacity: 0; filter: brightness(5); }
-      30%  { transform: scaleY(1.02) scaleX(1.01); opacity: 1; filter: brightness(1.5); }
-      60%  { transform: scaleY(0.99) scaleX(1); filter: brightness(0.8); }
-      100% { transform: scaleY(1) scaleX(1); filter: brightness(1); }
-    }
-    #app {
-      animation: crt-on 0.6s ease-out forwards;
-    }
-
-    /* Pixel noise on face detection */
-    @keyframes detect-flash {
-      0%, 100% { border-color: #00ff88; }
-      50% { border-color: #ffff00; box-shadow: 0 0 20px #ffff0088; }
-    }
-    .detecting { animation: detect-flash 0.3s steps(2) 2; }
-
-    /* Emotion color map */
-    .em-happy    { background: #ffff00; }
-    .em-sad      { background: #4488ff; }
-    .em-angry    { background: #ff2222; }
-    .em-fearful  { background: #aa44ff; }
-    .em-disgusted{ background: #44ff44; }
-    .em-surprised{ background: #ff8800; }
-    .em-neutral  { background: #00ff88; }
-  </style>
+    body { background: var(--bg-color); color: var(--amber); font-family: 'Share Tech Mono', monospace; }
+    .dossier-panel { background: var(--panel-bg); border: 2px solid var(--navy); }
+    .dossier-tab { background: var(--navy); color: white; padding: 2px 10px; font-size: 12px; }
+    .tactical-btn { background: var(--red); color: white; padding: 8px 16px; border: 1px solid #FF4400; text-transform: uppercase; cursor: pointer; }
+    .tactical-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .boot-line { font-family: 'Courier Prime'; color: var(--amber); opacity: 0; animation: appear 0.05s forwards; }
+    @keyframes appear { to { opacity: 1; } }
+</style>
 </head>
-<body>
+<body class="p-8">
+  <div id="app" class="max-w-6xl mx-auto">
+    <header class="border-b-4 border-[#C00707] pb-4 mb-6">
+      <h1 class="text-3xl font-bold text-white">INSIDE-FACADE </h1>
+    </header>
 
-<!-- Boot screen -->
-<div id="boot-screen">
-  <div class="text-center">
-    <div class="pixel-title text-2xl mb-4" style="font-size:14px;">EMOTE.EXE v1.0</div>
-    <div id="boot-log" class="vt323 text-left" style="font-size:18px; min-width:340px;"></div>
-  </div>
-</div>
-
-<!-- Main App -->
-<div id="app" class="min-h-screen p-4 md:p-8" style="opacity:0;">
-  <!-- Header -->
-  <div class="text-center mb-6">
-    <h1 class="pixel-title text-sm md:text-xl mb-2" style="line-height:2;">
-      ▓▓ EMOTE<span class="text-yellow-400">.EXE</span> ▓▓
-    </h1>
-    <div class="vt323 text-base" style="color:#00aa55;">
-      REAL-TIME FACIAL EMOTION DETECTION SYSTEM
-    </div>
-  </div>
-
-  <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-    <!-- Left: Camera Feed -->
-    <div class="lg:col-span-2">
-      <div class="pixel-box corner-box p-1 mb-3">
-        <div class="flex items-center justify-between px-2 py-1 mb-1">
-          <span class="vt323 text-lg">CAMERA FEED</span>
-          <div id="status-badge" class="status-pill" style="color:#ff4444;">
-            <span class="status-dot" style="background:#ff4444;"></span>
-            <span id="status-text">OFFLINE</span>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 space-y-4">
+        <div class="dossier-panel p-4">
+          <span class="dossier-tab mb-4 inline-block">SENSOR_INPUT</span>
+          <div id="video-wrap" class="relative bg-black aspect-video">
+            <video id="webcam" autoplay muted playsinline class="w-full h-full object-cover scale-x-[-1]"></video>
+            <canvas id="overlay-canvas" class="absolute top-0 left-0 w-full h-full scale-x-[-1]"></canvas>
+            <div id="cam-placeholder" class="absolute inset-0 flex items-center justify-center text-[#134E8E]"> [ SYSTEM STANDBY ] </div>
+          </div>
+          <div class="flex gap-4 mt-4">
+            <button id="btn-start" class="tactical-btn">Engage</button>
+            <button id="btn-stop" class="tactical-btn" disabled>Terminate</button>
+            
           </div>
         </div>
-
-        <div id="video-wrap" class="w-full relative bg-black" style="aspect-ratio:4/3; max-height:420px; overflow:hidden;">
-          <video id="webcam" autoplay muted playsinline
-            class="w-full h-full object-cover"
-            style="display:none;"></video>
-          <canvas id="overlay-canvas" style="display:none;"></canvas>
-          <!-- Placeholder -->
-          <div id="cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center gap-4">
-            <div class="vt323 text-4xl text-green-800">[ NO SIGNAL ]</div>
-            <div class="vt323 text-xl text-green-900">CAMERA NOT INITIALIZED</div>
-            <div class="text-green-900 vt323 text-lg blink">PRESS START TO BEGIN▐</div>
-          </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="flex gap-3 justify-center py-3 px-2">
-          <button id="btn-start" class="pixel-btn">▶ START</button>
-          <button id="btn-stop" class="pixel-btn" style="color:#ff4444; border-color:#ff4444; opacity:0.4;" disabled>■ STOP</button>
-          <button id="btn-snapshot" class="pixel-btn" style="color:#ffff00; border-color:#ffff00; opacity:0.4;" disabled>◈ SNAP</button>
-        </div>
-      </div>
-
-      <!-- Log Console -->
-      <div class="pixel-box-dim p-2">
-        <div class="vt323 text-sm mb-1" style="color:#005533;">// SYSTEM LOG</div>
         <div id="log-console"></div>
       </div>
-    </div>
 
-    <!-- Right: Emotion Panel -->
-    <div class="lg:col-span-1 flex flex-col gap-4">
-
-      <!-- Dominant Emotion -->
-      <div class="pixel-box p-4 text-center">
-        <div class="vt323 text-base mb-3" style="color:#00aa55;">DOMINANT EMOTION</div>
-        <div id="dominant-emotion" class="vt323 text-5xl mb-2" style="color:#ffff00; min-height:56px;">
-          ---
+      <div class="space-y-4">
+        <div class="dossier-panel p-4 text-center">
+          <span class="dossier-tab mb-4 block mx-auto w-max">SUBJECT STATE</span>
+          <div id="dominant-emotion" class="text-4xl font-bold text-white">---</div>
+          <div id="dominant-conf" class="text-xs mt-2 opacity-60">CONF: --.--%</div>
+          <div id="status-badge" class="text-xs mt-2 border border-current px-2 inline-block"><span id="status-text">OFFLINE</span></div>
         </div>
-        <div id="dominant-emoji" class="text-4xl mb-2">🔲</div>
-        <div id="dominant-conf" class="vt323 text-xl" style="color:#00aa55;">CONF: --.--%</div>
-      </div>
-
-      <!-- Emotion Bars -->
-      <div class="pixel-box p-3">
-        <div class="vt323 text-base mb-3" style="color:#00aa55;">EMOTION SPECTRUM</div>
-        <div id="emotion-bars" class="flex flex-col gap-2">
-          <!-- Rendered by JS -->
-        </div>
-      </div>
-
-      <!-- Stats -->
-      <div class="pixel-box-dim p-3">
-        <div class="vt323 text-base mb-3" style="color:#005533;">SESSION STATS</div>
-        <div class="grid grid-cols-2 gap-2">
-          <div class="pixel-box-dim p-2 text-center">
-            <div class="vt323 text-xs" style="color:#005533; font-size:14px;">FRAMES</div>
-            <div id="stat-frames" class="vt323 text-2xl">0</div>
-          </div>
-          <div class="pixel-box-dim p-2 text-center">
-            <div class="vt323 text-xs" style="color:#005533; font-size:14px;">FACES</div>
-            <div id="stat-faces" class="vt323 text-2xl">0</div>
-          </div>
-          <div class="pixel-box-dim p-2 text-center col-span-2">
-            <div class="vt323 text-xs" style="color:#005533; font-size:14px;">TOP EMOTION (SESSION)</div>
-            <div id="stat-top" class="vt323 text-xl">---</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Snapshot preview -->
-      <div id="snapshot-wrap" class="pixel-box-dim p-2" style="display:none;">
-        <div class="vt323 text-sm mb-1" style="color:#005533;">// LAST SNAPSHOT</div>
-        <canvas id="snapshot-canvas" class="w-full" style="border:1px solid #003322;"></canvas>
-        <a id="snap-download" class="pixel-btn block text-center mt-2 vt323 no-underline"
-           style="font-family:'VT323',monospace; font-size:16px; color:#ffff00; border-color:#ffff00;"
-           download="emote_snapshot.png">⬇ DOWNLOAD</a>
-      </div>
-    </div>
-
+        <div class="dossier-panel p-4">
+          <span class="dossier-tab mb-4 block w-max">PROBABILITY</span>
+         <div id="emotion-bars" class="space-y-3">
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Happy</span><span id="pct-happy">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-happy" class="h-full bg-[#FFB33F]" style="width:0%"></div></div>
   </div>
-
-  <!-- Footer -->
-  <div class="text-center mt-8 vt323" style="color:#002211; font-size:14px;">
-    EMOTE.EXE — POWERED BY FACE-API.JS + TAILWIND CSS + PIXELATED CHAOS
-    <span class="blink">_</span>
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Sad</span><span id="pct-sad">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-sad" class="h-full bg-[#134E8E]" style="width:0%"></div></div>
+  </div>
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Angry</span><span id="pct-angry">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-angry" class="h-full bg-[#C00707]" style="width:0%"></div></div>
+  </div>
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Fearful</span><span id="pct-fearful">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-fearful" class="h-full bg-[#FF4400]" style="width:0%"></div></div>
+  </div>
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Disgusted</span><span id="pct-disgusted">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-disgusted" class="h-full bg-[#C00707]" style="width:0%"></div></div>
+  </div>
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Surprised</span><span id="pct-surprised">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-surprised" class="h-full bg-[#FFB33F]" style="width:0%"></div></div>
+  </div>
+  <div>
+    <div class="text-[10px] flex justify-between uppercase"><span>Neutral</span><span id="pct-neutral">0%</span></div>
+    <div class="bg-black border border-[#134E8E] h-2"><div id="bar-neutral" class="h-full bg-[#134E8E]" style="width:0%"></div></div>
   </div>
 </div>
-
-<script src="app.js"></script>
+        </div>
+        <div id="snapshot-wrap" class="dossier-panel p-4 hidden">
+          <canvas id="snapshot-canvas" class="w-full border border-[#134E8E]"></canvas>
+          <a id="snap-download" class="tactical-btn block text-center mt-2 no-underline" download="dossier.png">Export Archive</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
 </body>
 </html>

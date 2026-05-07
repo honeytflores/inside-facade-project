@@ -1,85 +1,37 @@
-# EMOTE.EXE — Emotion Detection Web App
+# INSIDE-FACADE — Tactical Emotion Dossier
 
-A retro style real-time facial emotion detection system built using modern browser-based AI. EMOTE.EXE uses your webcam to analyze facial expressions and classify emotions instantly with a pixel-art interface.
-
----
-
-## Features
-
--  Real-time webcam-based face detection  
--  Emotion classification (happy, sad, angry, fearful, disgusted, surprised, neutral)  
--  Live emotion probability bars  
--  Dominant emotion display with confidence score  
--  Session statistics (frames processed, faces detected, top emotion)  
--  Snapshot capture with overlay + download option  
--  Retro pixel UI with boot animation and system logs  
+**INSIDE-FACADE** is a high-utility facial telemetry system designed with a rugged, neutral-aesthetic interface. Moving away from flashy neon displays, this version focuses on a clean "Tactical Dossier" look, utilizing earth-toned palettes (Sage, Sand, and Earth Brown) and high-readability monospace typography for field-ready facial analysis.
 
 ---
 
-## Tech Stack
-
-- Frontend: Vanilla JavaScript (ES6)  
-- AI Model: face-api.js  
-- Styling: Tailwind CSS  
-- Rendering: HTML5 Canvas  
-- Browser APIs: WebRTC (getUserMedia)  
+## 📂 Visual Profile & Aesthetics
+- **Theme:** Neutral Earth Tones (Sage Green, Moss, Khaki, and Dark Soil).
+- **Typography:** Shifted to industrial-grade monospace fonts (**Share Tech Mono** and **Courier Prime**).
+- **UI Design:** Structured as a classified dossier folder, removing CRT scanlines for a flat, modern-tactical look.
+- **Vector Mapping:** Minimalist line-and-dot facial landmark tracking.
 
 ---
 
-##  Getting Started (Run Locally)
+## ⚡ Core Functionalities
+- **Real-Time Telemetry:** Live analysis of subject expressions using browser-based AI.
+- **Dossier Logging:** Classified transaction journal that tracks system events in real-time.
+- **Probability Spectrum:** Accurate bar-graph tracking of emotional probability.
+- **Archive Export:** Capture and export "Registry Records" with integrated data overlays for documentation.
+- **Automated Metrics:** Tracks session registers, total detections, and calculates the dominant emotional bias.
 
-### 1. Clone or Download the Project
+---
+
+## 🛠 Tech Stack
+- **AI Core:** `face-api.js` (utilizing TinyFace and Expression Net models).
+- **Logic:** Vanilla JavaScript (ES6+).
+- **Styling:** Tailwind CSS + Custom CSS Variables for Earth-Tone mapping.
+- **Graphics:** HTML5 Canvas for real-time vector landmark rendering.
+
+---
+
+## 🚀 Deployment Instructions
+
+### 1. Initialize Directory
 ```bash
-git clone https://github.com/kevsvoid/emotion-detection
-cd emote-exe
-```
-
-### 2. Run a Local Server
-```bash
-python3 -m http.server 8080
-```
-
-### 3. Open in Browser
-```bash
-http://localhost:8080
-```
-
----
-
-##  How to Use
-### 1. Open the app in your browser
-### 2. Wait for the boot sequence to finish
-### 3. Click ▶ START
-### 4. Allow camera access when prompted
-### 5. View detected emotions in real-time
-### 6. Click ◈ SNAP to capture a snapshot
-
----
-## Notes
-
-- Camera access is required for detection 
-- Works best in modern browsers (Chrome, Edge)
-- Internet is required to load AI models from CDN
-- Performance may vary depending on device  
-
-If you encounter issues:
-```bash
-# try restarting server or clearing cache
-```
-
----
-
-## 📂 Project Structure
-
-```bash
-emotion-detection/
-├── index.html
-├── app.js
-└── README.md
-```
-
----
-
-## 📄 License
-
-This project is for academic and educational purposes.
+# Navigate to your project folder
+cd inside-facade
